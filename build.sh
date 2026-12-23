@@ -30,6 +30,7 @@ verify() {
         END { exit unexpected }
     ' || stop 'Unexpected pre-existing signature or loader configuration.'
     dependencies=$(/usr/bin/xcrun otool -L inspected-binary)
+    printf '%s\n' "$dependencies" >&2
     printf '%s\n' "$dependencies" | /usr/bin/awk '
         NR == 1 { next }
         $1 == "/System/Library/Frameworks/UIKit.framework/UIKit" { uikit = 1; next }
