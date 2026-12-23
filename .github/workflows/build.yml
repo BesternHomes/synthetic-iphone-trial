@@ -1,0 +1,27 @@
+# Standalone template for a separately approved repository containing only
+# build.sh, Info.plist, main.m and this file under .github/workflows/.
+name: Build unsigned synthetic iPhone trial
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Compile and verify the standalone IPA
+        run: |
+          set -euo pipefail
+          test "$(/usr/bin/xcodebuild -version | sed -n '2p')" = 'Build version 17F113'
+          /bin/bash build.sh build "$RUNNER_TEMP/synthetic-output"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned-synthetic-iphone-trial
+          path: ${{ runner.temp }}/synthetic-output/
+          if-no-files-found: error
+          retention-days: 1
