@@ -35,6 +35,7 @@ verify() {
         NR == 1 { next }
         $1 == "/System/Library/Frameworks/UIKit.framework/UIKit" { uikit = 1; next }
         $1 == "/System/Library/Frameworks/Foundation.framework/Foundation" ||
+        $1 == "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation" ||
         $1 == "/usr/lib/libobjc.A.dylib" || $1 == "/usr/lib/libSystem.B.dylib" { next }
         { unexpected = 1 }
         END { exit (unexpected || !uikit) }
